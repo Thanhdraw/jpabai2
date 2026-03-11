@@ -10,7 +10,8 @@ import com.cybersof.jpabai2.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+
+
 import java.util.List;
 
 @Service
@@ -21,58 +22,40 @@ public class CategoryService {
 
 
     public List<CategoryResponse> getCategories() {
-
-        List<CategoryEntity> categories = categoryRepository.findAll();
-
-        List<CategoryResponse> categoriesResponse = new ArrayList<>();
-
-        for (CategoryEntity category : categories) {
-
+        List<CategoryEntity> categoryEntities = categoryRepository.findAll();
+        return categoryEntities.stream().map(categoryEntity -> {
             CategoryResponse categoryResponse = new CategoryResponse();
-            categoryResponse.setId(category.getId());
-            categoryResponse.setName(category.getName());
-
-            List<ProductResponse> products = category.getProducts().stream().map(product -> {
-                ProductResponse p = new ProductResponse();
-                p.setId(product.getId());
-                p.setName(product.getName());
-                p.setPrice(product.getPrice());
-                p.setCategoryName(category.getName());
-                return p;
+            categoryResponse.setId(categoryEntity.getId());
+            categoryResponse.setName(categoryEntity.getName());
+            List<ProductResponse> productResponses = categoryEntity.getProducts().stream().map(productEntity -> {
+                ProductResponse productResponse = new ProductResponse();
+                productResponse.setId(productEntity.getId());
+                productResponse.setName(productEntity.getName());
+                productResponse.setPrice(productEntity.getPrice());
+                productResponse.setCategoryName(categoryEntity.getName());
+                return productResponse;
             }).toList();
-
-            categoryResponse.setProducts(products);
-
-            categoriesResponse.add(categoryResponse);
-        }
-
-        return categoriesResponse;
+            categoryResponse.setProducts(productResponses);
+            return categoryResponse;
+        }).toList();
     }
 
 
     public CategoryResponse getCategoryWithProducts(Integer categoryId) {
-
-        CategoryEntity category = categoryRepository.findById(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found"));
-
-        CategoryResponse response = new CategoryResponse();
-        response.setId(category.getId());
-        response.setName(category.getName());
-
-        List<ProductResponse> products = category.getProducts()
-                .stream()
-                .map(product -> {
-                    ProductResponse p = new ProductResponse();
-                    p.setId(product.getId());
-                    p.setName(product.getName());
-                    p.setPrice(product.getPrice());
-                    return p;
-                })
-                .toList();
-
-        response.setProducts(products);
-
-        return response;
+        CategoryEntity categoryEntity = categoryRepository.findById(categoryId).orElse(null);
+        CategoryResponse categoryResponse = new CategoryResponse();
+        categoryResponse.setId(categoryEntity.getId());
+        categoryResponse.setName(categoryEntity.getName());
+        List<ProductResponse> productResponses = categoryEntity.getProducts().stream().map(productEntity -> {
+            ProductResponse productResponse = new ProductResponse();
+            productResponse.setId(productEntity.getId());
+            productResponse.setName(productEntity.getName());
+            productResponse.setPrice(productEntity.getPrice());
+            productResponse.setCategoryName(categoryEntity.getName());
+            return productResponse;
+        }).toList();
+        categoryResponse.setProducts(productResponses);
+        return categoryResponse;
     }
 
     public CategoryResponse createCategory(CreateCategoryRequest createCategoryRequest) {
@@ -86,7 +69,7 @@ public class CategoryService {
     }
 
     public CategoryResponse updateCategory(int categoryId, UpdateCategoryRequest updateCategoryRequest) {
-        CategoryEntity categoryEntity =  categoryRepository.findById(categoryId)
+        CategoryEntity categoryEntity = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new RuntimeException("Category not found"));
         categoryEntity.setName(updateCategoryRequest.getName());
         categoryRepository.save(categoryEntity);
